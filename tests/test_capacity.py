@@ -125,14 +125,14 @@ class T(unittest.TestCase):
         self.assertIn("80%", w.json()["workers"]["remote-claude"])
 
     def test_coordinator_rows_never_dispatched(self):
-        w = World(); w.task("t1", "Review RNA master filter design with Owner"); w.task("t2", "site-library install of ORFik")
+        w = World(); w.task("t1", "Review RNA master filter design with Owner"); w.task("t2", "shared-library install of the analysis package")
         w.reply_from_bc("r1", "idle", 10)
         r = w.json()
         self.assertEqual(r["idle"], [])
 
     def test_codex_rules(self):
         w = World(codex={"status": "available", "weekly_used_pct": 92, "weekly_resets_utc": "2026-12-06 10:00"})
-        w.task("t1", "fix ORFik bug in filterTranscripts")
+        w.task("t1", "fix bug in filterTranscripts")
         self.assertFalse([i for i in w.json()["idle"] if i["worker"] == "codex"])
         w.codex = {"status": "available", "weekly_used_pct": 92, "weekly_resets_utc": "2026-12-01 10:00"}
         r = w.json()
@@ -141,12 +141,12 @@ class T(unittest.TestCase):
         self.assertFalse([i for i in w.json()["idle"] if i["worker"] == "codex"])
 
     def test_api_only_when_over_pace(self):
-        w = World(coord_week=30); w.task("t1", "fix ORFik bug")
+        w = World(coord_week=30); w.task("t1", "fix bug in the parser")
         w.codex = {"status": "exhausted"}
         self.assertFalse([i for i in w.json()["idle"] if i["worker"] == "api"])
-        w2 = World(coord_week=87, api_spent_today=12.0); w2.task("t1", "fix ORFik bug"); w2.codex = {"status": "exhausted"}
+        w2 = World(coord_week=87, api_spent_today=12.0); w2.task("t1", "fix bug in the parser"); w2.codex = {"status": "exhausted"}
         self.assertFalse([i for i in w2.json()["idle"] if i["worker"] == "api"])     # only 13 USD left (< 15)
-        w3 = World(coord_week=87); w3.task("t1", "fix ORFik bug"); w3.codex = {"status": "exhausted"}
+        w3 = World(coord_week=87); w3.task("t1", "fix bug in the parser"); w3.codex = {"status": "exhausted"}
         api = [i for i in w3.json()["idle"] if i["worker"] == "api"]
         self.assertTrue(api and api[0]["level"] == 3)                                   # idle since 06:00 UTC = 8 h
         os.makedirs(w3.p("api_tasks/run1"), exist_ok=True)                              # an api_task in flight = busy

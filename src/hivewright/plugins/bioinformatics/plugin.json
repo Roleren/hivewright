@@ -1,0 +1,24 @@
+{
+  "name": "bioinformatics",
+  "description": "Sequencing-data servers: shared cache of GEO/SRA/PubMed records, stored-products catalog, R library gate defaults, R runner",
+  "commands": {
+    "source-cache": {"script": "source_cache.py", "help": "shared cache for public records (GEO, SRA, BioProject, PubMed, ...) fetched over HTTP, one rate-limited copy"},
+    "products": {"script": "products_build.py", "help": "catalog of stored data products per study (fed by [hivemind].products_root)"}
+  },
+  "runners": {"run_r": "run_r.sh"},
+  "recall_rules": [
+    {
+      "name": "source_cache",
+      "flags": "i",
+      "trigger": "\\b(NCBI|E-?utilities|efetch|esearch|GEO\\b|GSE\\d|GSM\\d|SRA\\b|SRP\\d|SRR\\d|SRX\\d|ERR\\d|BioProject|PRJ[NEDA]|BioSample|SAM[NED]\\d|ENA\\b|PubMed|PMID|PMC\\b|PMC\\d|Europe ?PMC|Cellosaurus|paper|publication|first author|affiliation)",
+      "rule": "RULE source_cache: fetch GEO/SRA/BioProject/BioSample/ENA/PubMed/PMC/Europe PMC/Cellosaurus ONLY via hivewright source-cache get <kind> <id> (or `from source_cache import get`); never direct HTTP or a private cache. Put this line verbatim in every sub-agent prompt that may fetch such records."
+    }
+  ],
+  "config_defaults": {
+    "recall": {"site_libraries": ["/usr/local/lib/R/site-library"]},
+    "hivemind": {
+      "prune_dirs": [".Rproj.user", "site-library", "source_cache", "STAR_index"],
+      "data_ext": [".fst", ".rds", ".qs", ".bed", ".bigwig", ".bw", ".h5"]
+    }
+  }
+}

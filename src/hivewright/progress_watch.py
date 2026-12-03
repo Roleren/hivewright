@@ -151,7 +151,7 @@ def proc_table():
 
 
 def tree(root, tab):
-    """Descendants of root by ppid, plus processes in the session of any descendant (callr/fastp/STAR children
+    """Descendants of root by ppid, plus processes in the session of any descendant (children that detach into their own session
     started with setsid and reparented to init), to a fixpoint."""
     if root not in tab:
         return set()
@@ -349,7 +349,7 @@ def loop_diag_silent(session_dir, stage, now, window):
 
 
 def stage_heartbeats(session_dir):
-    """A pipeline (e.g. massiveNGSpipe) writes <session>/stage_heartbeat/<stage>.json each loop round."""
+    """A pipeline writes <session>/stage_heartbeat/<stage>.json each loop round."""
     out = {}
     for f in glob.glob(os.path.join(session_dir or "/nonexistent", "stage_heartbeat", "*.json")):
         h = A.read_json(f)

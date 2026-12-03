@@ -57,7 +57,9 @@ def main():
             continue
         target = mp.get(f)
         if not target:
-            for cand in (f, "hooks/" + f, "runners/" + f):
+            import glob
+            plug = [os.path.relpath(p, pkg) for p in sorted(glob.glob(os.path.join(pkg, "plugins", "*", f)))]
+            for cand in (f, "hooks/" + f, "runners/" + f, *plug):
                 if os.path.exists(os.path.join(pkg, cand)):
                     target = cand; break
         if not target or not os.path.exists(os.path.join(pkg, target)):

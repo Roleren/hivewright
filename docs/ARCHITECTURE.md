@@ -26,7 +26,7 @@ judgement.
 | Board reconciler | `reconcile.py`, `unit_failures.py` | jobs, sub-agent task folders, board | board rows (close/flag) |
 | Status page / handoff | `tick.py`, `handoff.py`, `jobstat.py`, `state_line.py` | inbox, board, jobs, digest | HANDOFF.md, tick mark |
 | Sub-agent briefs | `brief.py` | data/BRIEF_TEMPLATE.md (or instance prompts/) | <out>/BRIEF.md; checks RESULT.txt |
-| hivemind catalog | `hm.py`, `hm_build.py`, `hm_index.py`, `products_build.py` | configured source folders, git repos, memory notes, transcripts | hivemind_dir (SQLite FTS5 + TSV) |
+| hivemind catalog | `hm.py`, `hm_build.py`, `hm_index.py` | configured source folders, git repos, memory notes, transcripts | hivemind_dir (SQLite FTS5 + TSV) |
 | recall | `recall.py`, `recall_hook.py` | rule files, catalog, code roots, installed versions | state/recall_seen (per-session dedup) |
 | Wake path | `hooks/hook_waiter.sh` -> `wake_triage.py` (+ `wake_rules.py`), fallback `claude_wake_watch.py` | inbox | wake digest, auto-acks routine notices |
 | Stop guard | `hooks/stop_guard.sh` + `capacity.py stop` | delivered-but-unacked mail, idle workers | exit 2 = keep working |
@@ -34,7 +34,7 @@ judgement.
 | Guards | `capacity.py`, `api_guard.py`, `codex_quota.py`, `clear_path.py`, `waiter_lint.py`, `postclear_sweep.py` | board, jobs, ledgers, /proc | small state files; never kill outside their classes |
 | Resource budget | `resource_budget.py` | claims dir (all users), /proc | claims, STATUS.md |
 | Watchers | `presence_supervisor.py`, `progress_watch.py`, `job_reaper.py` | inboxes, presence files, job heartbeats, /proc | alerts (inbox, optionally Discord) |
-| Source cache | `source_cache.py` | HTTP (rate-limited, one shared copy) | source_cache dir |
+| Bioinformatics plugin | `plugins/bioinformatics/` | HTTP (rate-limited shared record cache), products root | source_cache dir, products.tsv |
 | Discord bridge (plugin) | `plugins/discord/agent_discord` | Discord gateway, outbox | inbox request from `discord-<owner>`, private ledger |
 
 ## Instance layout
@@ -61,11 +61,10 @@ Everything site-specific is configuration:
 - **Runner preambles**: your protected data paths, resource wrappers and data-access rules.
 - **hivemind sources and privacy**: source folders, git repos, function roots, exclude patterns for paths and row text.
 
-Domain-specific pieces (bioinformatics in the original deployment) are optional:
-
-- the R library install gate (`sync gate`, `run_r.sh`);
-- the stored-products catalog (`products_build.py`);
-- the pipeline stage heartbeats in `progress_watch` (`pipeline_session_globs`).
+Field-specific pieces live in **plugins** (`plugins/<name>/plugin.json`, see `plugins/README.md`). The core never imports
+plugin code: a plugin declares recall rules, CLI commands, runners, config defaults and hivemind tuning, and its scripts
+run as separate processes. The original deployment's bioinformatics parts (shared public-record cache, stored-products
+catalog, R library defaults, R runner) are the bundled `bioinformatics` plugin; `docs/FIELDS.md` sketches others.
 
 ## Planned package split (0.2)
 
@@ -76,9 +75,9 @@ the flat files kept as shims:
 ```
 hivewright/core      (sync: messages, locks, jobs, mailbox, keys)
 hivewright/board     (ops, reconcile, tick, handoff, brief)
-hivewright/memory    (hm, recall, products)
+hivewright/memory    (hm, recall)
 hivewright/hooks     (claude code + codex integration)
 hivewright/guards    (capacity, budget, api, quota, clear, sweep, waiter lint)
 hivewright/watch     (presence, progress, triage, reaper)
-hivewright/plugins   (discord, r_gate, source_cache)
+hivewright/plugins   (discord, bioinformatics, your own)
 ```

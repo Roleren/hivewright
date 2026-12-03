@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hivewright"
-version = "0.1.0"
+version = "0.2.0"
 description = "Coordination, shared memory and guardrails for teams of AI coding agents (Claude Code, Codex) on one server."
 readme = "README.md"
 license = {text = "MIT"}
@@ -31,4 +31,4 @@ agent-sync = "hivewright.cli:sync_main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-hivewright = ["*.py", "hooks/*.sh", "runners/*.sh", "data/*", "data/preambles/*", "plugins/discord/agent_discord/*.py"]
+hivewright = ["*.py", "hooks/*.sh", "runners/*.sh", "data/*", "data/preambles/*", "plugins/discord/agent_discord/*.py", "plugins/*/plugin.json", "plugins/*/*.py", "plugins/*/*.sh", "plugins/README.md"]

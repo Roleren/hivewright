@@ -20,9 +20,9 @@ Rules
 """
 import fcntl, os, re, sys, time, urllib.parse, urllib.request
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 import hw_config as C  # noqa: E402
-ROOT = C.SOURCE_CACHE_DIR      # [paths].source_cache; env SOURCE_CACHE_DIR
+ROOT = C.path("paths", "source_cache", os.path.join(C.STATE_DIR, "source_cache"), "SOURCE_CACHE_DIR")   # [paths].source_cache
 E = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
 KEY = os.environ.get("NCBI_API_KEY", "")
 K = ("&api_key=" + KEY) if KEY else ""

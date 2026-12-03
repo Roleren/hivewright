@@ -15,10 +15,11 @@ Moving the files would break all of these. Instead:
 2. **Install the package somewhere stable**, readable by every container that calls the tools: a tagged checkout, not
    your development clone. If other containers mount the shared tree at a different prefix, put the package inside
    the shared tree and generate relative shims (`--relative`).
-3. **Write a config** that reproduces the old behaviour: agent ids, owner name and aliases, mailbox candidates, the
+3. **Write a config** that reproduces the old behaviour (including `[plugins] enabled = [...]` for every field-specific
+   tool the old install had, for example `bioinformatics` for `source_cache.py`, `products_build.py` and `run_r.sh`): agent ids, owner name and aliases, mailbox candidates, the
    key folder (old installs used `~/.agent_sync_keys`), dispatch regexes, hivemind sources and privacy patterns, and
    runner preambles.
-4. **Generate shims**:
+4. **Generate shims** (files that moved into a plugin, such as `source_cache.py`, are found there automatically):
    `python3 tools/make_shims.py --legacy <old folder> --package <pkg>/src/hivewright --out /tmp/shims --env HIVEWRIGHT_HOME={here} --env HIVEWRIGHT_CONFIG=<config>`.
    Each shim runs the package file of the same name with the same argv and stdin. It also works when imported
    (`import agent_sync as A`).

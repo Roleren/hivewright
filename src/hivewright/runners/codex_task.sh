@@ -3,7 +3,7 @@
 # Usage: codex_task.sh <task_id> <prompt_file> [read-only|write|paper] [--network]   (CODEX_EFFORT=low|medium|high, default low)
 #   read-only (default): Codex can read the server but write nothing.
 #   write: Codex can write only inside its task folder codex_tasks/<task_id>/ (its working directory).
-#   --network: allow network (GEO/ENA/paper lookups).
+#   --network: allow network (web/paper lookups).
 # Output in codex_tasks/<task_id>/: prompt.md, final.md (Codex's last message), events.jsonl, stderr.log, exit_code.
 # Exit 75 (final.md 'SKIPPED: codex quota exhausted until ...') when codex_quota.py reports the shared quota used up.
 # Queue it through the job runner, e.g.

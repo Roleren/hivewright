@@ -367,7 +367,7 @@ def cmd_publish(a):
             for r in sorted(rows, key=lambda r: -r["rss_gb"])[:40]:
                 lines.append(f"| {r['pid']} | {r['sid']} | {r['rss_gb']:.1f} | {label(r, sids)} | `{r['cmd'][:110]}` |")
             if shm:
-                lines += ["", "## Shared memory segments (STAR genomes etc.)", "", "| shmid | GB | attached |", "| ---: | ---: | ---: |"]
+                lines += ["", "## Shared memory segments (SysV, e.g. preloaded indices)", "", "| shmid | GB | attached |", "| ---: | ---: | ---: |"]
                 lines += [f"| {s['shmid']} | {s['size_gb']:.1f} | {s['nattch']} |" for s in sorted(shm, key=lambda s: -s['size_gb']) if s["size_gb"] > 0.1]
             atomic_write(a.detail_file, "\n".join(lines) + "\n")
         if a.write_status:

@@ -19,7 +19,6 @@ COMMANDS = {
     "hm-build":    ("hm_build.py", "rebuild the master hivemind catalog"),
     "hm-index":    ("hm_index.py", "personal hivemind indices (add/build/list/refresh)"),
     "recall":      ("recall.py", "rules + earlier work + code + versions for some words, in one call"),
-    "products":    ("products_build.py", "catalog of stored data products (optional)"),
     # guards / budgets
     "capacity":    ("capacity.py", "idle-worker / urgency guard: brief, line, stop-hook check, snooze"),
     "budget":      ("resource_budget.py", "shared memory/CPU claims across users (run/claim/status/publish)"),
@@ -36,9 +35,28 @@ COMMANDS = {
     "triage":      ("wake_triage.py", "inbox watcher for hooks: urgent now, the rest as a digest"),
     "watch":       ("claude_wake_watch.py", "simple inbox watcher (fallback for triage)"),
     "recall-hook": ("recall_hook.py", "UserPromptSubmit / PreToolUse(Agent) hook: inject recall hits"),
-    "source-cache": ("source_cache.py", "shared cache for public records fetched over HTTP (one copy, rate-limited)"),
+    "plugins":     ("hw_plugins_cmd.py", "list enabled plugins and what they add"),
     "config":      ("hw_config.py", "print a resolved config value (state_dir, instance, mailbox, ...)"),
 }
+
+
+def plugin_commands():
+    """command -> (absolute script, help) from the enabled plugins' manifests."""
+    sys.path.insert(0, PKG)
+    import hw_config as C
+    out = {}
+    for m in C.plugins():
+        for k, v in m.get("commands", {}).items():
+            out[k] = (os.path.join(m["_dir"], v["script"]), v.get("help", "(plugin %s)" % m["name"]))
+    return out
+
+
+def plugin_runners():
+    sys.path.insert(0, PKG)
+    import hw_config as C
+    return {k: os.path.join(m["_dir"], v) for m in C.plugins() for k, v in m.get("runners", {}).items()}
+
+
 HOOKS = sorted(f[:-3] for f in os.listdir(os.path.join(PKG, "hooks")) if f.endswith(".sh"))
 RUNNERS = sorted(f[:-3] for f in os.listdir(os.path.join(PKG, "runners")) if f.endswith(".sh"))
 
@@ -47,9 +65,10 @@ def usage():
     w = max(map(len, COMMANDS))
     lines = ["usage: hivewright <command> [args...]", ""]
     lines += ["  %-*s  %s" % (w, k, v[1]) for k, v in COMMANDS.items()]
+    lines += ["  %-*s  %s" % (w, k, v[1]) for k, v in plugin_commands().items()]
     lines += ["  %-*s  %s" % (w, "discord", "Discord bridge plugin (setup/run/say/status/verify)"),
               "  %-*s  %s" % (w, "hook NAME", "run a Claude Code hook script: " + ", ".join(HOOKS)),
-              "  %-*s  %s" % (w, "run NAME", "run a headless task runner: " + ", ".join(RUNNERS)),
+              "  %-*s  %s" % (w, "run NAME", "run a headless task runner: " + ", ".join(sorted(set(RUNNERS) | set(plugin_runners())))),
               "  %-*s  %s" % (w, "path NAME", "print the absolute path of a tool/hook (for settings.json)"), ""]
     return "\n".join(lines)
 
@@ -57,6 +76,11 @@ def usage():
 def resolve(cmd, rest):
     if cmd in COMMANDS:
         return [sys.executable, os.path.join(PKG, COMMANDS[cmd][0])] + rest
+    pc = plugin_commands()
+    if cmd in pc:
+        return [sys.executable, pc[cmd][0]] + rest
+    if cmd == "run" and rest and rest[0] in plugin_runners():
+        return ["bash", plugin_runners()[rest[0]]] + rest[1:]
     if cmd in ("hook", "run") and rest:
         d = "hooks" if cmd == "hook" else "runners"
         f = os.path.join(PKG, d, rest[0] + ".sh")
@@ -76,6 +100,7 @@ def main(argv=None):
     if cmd == "path" and rest:
         n = rest[0]
         for c in ([os.path.join(PKG, COMMANDS[n][0])] if n in COMMANDS else []) + \
+                 ([plugin_commands()[n][0]] if n in plugin_commands() else []) + \
                  [os.path.join(PKG, "hooks", n + ".sh"), os.path.join(PKG, "runners", n + ".sh"), os.path.join(PKG, n)]:
             if os.path.exists(c):
                 print(c); return 0

@@ -1,0 +1,19 @@
+{
+  "name": "ml_lab",
+  "description": "Sketch: many training/eval agents on one GPU cluster. Run registry, eval-gate rule, checkpoint-store protection",
+  "commands": {
+    "ml-runs": {"script": "ml_runs.py", "help": "list training/eval runs under [ml_lab].runs_dir with status, last metric and GPU claim"}
+  },
+  "recall_rules": [
+    {
+      "name": "eval_gate",
+      "flags": "i",
+      "trigger": "\\b(checkpoint|ckpt|eval(uation)?|benchmark|leaderboard|hyper-?param|sweep|wandb)\\b",
+      "rule": "RULE eval_gate: report a metric only for a run registered by `hivewright ml-runs`; compare against the frozen eval set named in its run.json; never evaluate on data the run trained on."
+    }
+  ],
+  "config_defaults": {
+    "ml_lab": {"runs_dir": "~/runs"},
+    "hivemind": {"prune_dirs": ["checkpoints", "wandb", "__pycache__"], "data_ext": [".parquet", ".safetensors", ".jsonl"]}
+  }
+}

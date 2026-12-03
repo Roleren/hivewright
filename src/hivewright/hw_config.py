@@ -40,11 +40,59 @@ def load():
 
 
 def get(section, key, default=None, env=None):
-    """Value of [section].key; `env` (a name or a list of names) overrides it."""
+    """Value of [section].key; `env` (a name or a list of names) overrides it. Order: env > config file > the
+    config_defaults of enabled plugins > `default`."""
     for e in ([env] if isinstance(env, str) else (env or [])):
         if os.environ.get(e):
             return os.environ[e]
-    return load().get(section, {}).get(key, default)
+    v = load().get(section, {})
+    if key in v:
+        return v[key]
+    for m in plugins():
+        pd = m.get("config_defaults", {}).get(section, {})
+        if key in pd:
+            return pd[key]
+    return default
+
+
+# ---- plugins -----------------------------------------------------------------------------------------------------
+# A plugin is a folder with a plugin.json manifest (see plugins/README.md). Enabled with [plugins] enabled = ["name"]
+# in the config; searched in the package's plugins/ folder and in [plugins] dirs. The core never imports plugin code:
+# plugins add recall rules, CLI commands, runners, config defaults and hivemind tuning declaratively, and ship their
+# own scripts, which are run as separate processes.
+_PLUGINS = None
+
+
+def plugins():
+    """Manifests of the enabled plugins (each with '_dir'), in the order of [plugins].enabled."""
+    global _PLUGINS
+    if _PLUGINS is None:
+        import json
+        _PLUGINS = []
+        sec = load().get("plugins", {})
+        names = os.environ["HIVEWRIGHT_PLUGINS"].split(",") if os.environ.get("HIVEWRIGHT_PLUGINS") else sec.get("enabled", [])
+        dirs = [os.path.join(PKG, "plugins")] + [os.path.expanduser(d) for d in sec.get("dirs", [])]
+        for n in names:
+            n = n.strip()
+            for d in dirs:
+                f = os.path.join(d, n, "plugin.json")
+                if n and os.path.isfile(f):
+                    try:
+                        m = json.load(open(f))
+                    except (OSError, ValueError):
+                        continue
+                    m["_dir"] = os.path.dirname(f); m.setdefault("name", n)
+                    _PLUGINS.append(m); break
+    return _PLUGINS
+
+
+def plugin_script(rel):
+    """Absolute path of a script shipped by an enabled plugin (rel is relative to the plugin folder), or ''."""
+    for m in plugins():
+        p = os.path.join(m["_dir"], rel)
+        if os.path.exists(p):
+            return p
+    return ""
 
 
 def path(section, key, default, env=None):
@@ -72,7 +120,6 @@ USAGE_SCRIPT = path("paths", "usage_script", "", "HW_USAGE_SCRIPT")
 API_DIR = path("paths", "api_dir", "~/.config/claude_api", "CLAUDE_API_DIR")
 CLAUDE_PROJECTS = path("paths", "claude_projects", "~/.claude/projects", "HW_CLAUDE_PROJECTS")
 PROJECT_DIR = path("paths", "project_dir", os.getcwd(), "CLEAR_PROJECT")   # the coordinator's Claude Code project
-SOURCE_CACHE_DIR = path("paths", "source_cache", os.path.join(STATE_DIR, "source_cache"), "SOURCE_CACHE_DIR")
 PIPELINE_SESSION_GLOBS = get("paths", "pipeline_session_globs", [])          # progress_watch: extra stage logs
 
 
@@ -190,7 +237,7 @@ HM_PRODUCT_SCOPES = get("hivemind", "product_scopes", {})
 HM_PRODUCTS_RUN_REGEX = get("hivemind", "products_run_regex", "")             # sample/run ids replaced by <Run>
 HM_PRODUCTS_PREFER_REGEX = get("hivemind", "products_prefer_regex", "")       # roots matching it give examples first
 HM_PRODUCTS_R_PROBE = bool(get("hivemind", "products_r_probe", False))        # read rds/qs/fst headers via Rscript
-RECALL_SITE_LIBS = get("recall", "site_libraries", ["/usr/local/lib/R/site-library"])   # VERSIONS: installed packages
+RECALL_SITE_LIBS = get("recall", "site_libraries", [])                       # VERSIONS: installed-package folders (plugin default: R)
 RECALL_STAGED_GLOBS = get("recall", "staged_lib_globs", [])                  # VERSIONS: staged libraries (<lib>/<pkg>)
 
 

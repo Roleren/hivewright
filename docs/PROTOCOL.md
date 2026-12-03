@@ -49,24 +49,24 @@ Polling the inbox is the source of truth. The rest are wake-up mechanisms:
 `hivewright sync lock --resource <name> --agent <me> --ttl <s> --note "..." [--wait <s>]`, `--renew` while working,
 `hivewright sync unlock --resource <name> --agent <me>`. Locks use an atomic mkdir. A stale lease (not renewed within its TTL)
 is reported, never silently stolen. `unlock --force` only with the owner's or the user's agreement.
-Resource names in use: `site-library-install` (any write to /usr/local/lib/R/site-library).
+Name locks after what they protect, for example `shared-lib-install` (any write to a library folder that running processes load from).
 
-## 5. R package installs: no file is ever replaced under a running process
-Lesson from 2026-10-13 07:40: R lazy-loads functions from the installed `.rdb` on first use. Replacing a package
-under a running R session breaks it ("lazy-load database is corrupt"). Rules:
-1. **Prefer immutable staged libraries.** Install new builds into a NEW directory
-   `agent_sync/libs/R<ver>_<pkg>-<commit>.../` (clean `git archive`, validated, then `chmod -R a-w`; never modified).
-   A job opts in from a NEW process with `.libPaths(c("<dir>", .libPaths()))`. Running jobs are never touched.
-   Record `<dir>.SOURCE.txt` and `<dir>.validation.log`.
-2. **Site-library writes** (`/usr/local/lib/R/site-library`) need, in order:
-   - `lock --resource site-library-install`
+## 5. Shared-library installs: no file is ever replaced under a running process
+Replacing a library, interpreter package or model file that running processes have mapped or lazy-load breaks those
+processes in ways that look like random failures. Rules:
+1. **Prefer immutable staged installs.** Put a new build into a NEW directory (validated, then made read-only, never
+   modified) and let a new process opt in by path. Running jobs are never touched. Record the source commit and the
+   validation log next to it.
+2. **In-place writes** to a shared library folder need, in order:
+   - `lock --resource shared-lib-install`
    - a needs-ack `request` to every registered agent, all acked
-   - `hivewright sync gate /usr/local/lib/R/site-library/<pkg> ...`, which must print CLEAR. It checks every process
-     mapping the package's shared object, including users' interactive sessions.
+   - `hivewright sync gate <path>/<pkg> ...`, which must print CLEAR. It checks every process mapping those files,
+     including interactive sessions of other users.
    - install, validate, record on the board, unlock, then send a `handoff` message.
 3. Only the installer declares READY. Only a job's owner stops or resumes its job (unchanged from the board rules).
-4. A job owner verifies, in the fresh process, which library each package was actually loaded from
-   (`find.package()`) before resuming.
+4. A job owner verifies, in the fresh process, where each package was actually loaded from before resuming.
+
+R specifics (lazy-load database, `.libPaths`, `find.package`) are in `plugins/bioinformatics/README.md`.
 
 ## 6. Logs
 Every send, ack, lock and escalation is appended to `state/log.jsonl` (flock).

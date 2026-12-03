@@ -34,6 +34,29 @@ class CLI(unittest.TestCase):
         out = self.hw("config", "preamble", "claude_task", "t1", "/x/out").stdout
         self.assertIn("task id t1", out); self.assertIn("/x/out", out); self.assertTrue(out.rstrip().endswith("TASK:"))
 
+    def test_plugins_are_opt_in(self):
+        self.assertNotIn("source-cache", self.hw("--help").stdout)           # core is generic
+        self.assertIn("no plugins enabled", self.hw("plugins").stdout)
+        self.env["HIVEWRIGHT_PLUGINS"] = "bioinformatics"
+        self.assertIn("source-cache", self.hw("--help").stdout)
+        self.assertIn("run_r", self.hw("plugins").stdout)
+        self.assertTrue(self.hw("path", "source-cache").stdout.strip().endswith("plugins/bioinformatics/source_cache.py"))
+        # recall rule from the plugin fires on accessions, and only when the plugin is enabled
+        hook = lambda: subprocess.run([sys.executable, os.path.join(PKG, "recall_hook.py"), "wake", "check GSE12345 metadata"],
+                                      env=self.env, capture_output=True, text=True, timeout=60).stdout
+        self.assertIn("RULE source_cache", hook())
+        self.env["HIVEWRIGHT_PLUGINS"] = ""
+        self.assertNotIn("RULE source_cache", hook())
+        # a user plugin dir with its own plugin.json
+        d = os.path.join(self.tmp, "pl", "mine"); os.makedirs(d)
+        json.dump({"commands": {"hello": {"script": "h.py", "help": "say hi"}}}, open(os.path.join(d, "plugin.json"), "w"))
+        open(os.path.join(d, "h.py"), "w").write("print('hi from plugin')\n")
+        cfg = os.path.join(self.tmp, "c.toml")
+        open(cfg, "w").write('[plugins]\nenabled=["mine"]\ndirs=[%r]\n' % os.path.join(self.tmp, "pl"))
+        self.env["HIVEWRIGHT_CONFIG"] = cfg
+        if sys.version_info >= (3, 11):
+            self.assertEqual(self.hw("hello").stdout.strip(), "hi from plugin")
+
 
 class Shims(unittest.TestCase):
     def test_legacy_paths_run_package_code(self):

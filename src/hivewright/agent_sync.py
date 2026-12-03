@@ -13,8 +13,8 @@ Typical use (see PROTOCOL.md):
   agent_sync.py wait --agent codex-worker --timeout 1800     # blocks until a message arrives
   agent_sync.py follow --agent coordinator             # one line per new message (Claude Monitor)
   agent_sync.py ack --agent codex-worker <msg-id> --reply "safe, drained"
-  agent_sync.py who-uses site-library/fstcore             # processes mapping these files
-  agent_sync.py gate /usr/local/lib/R/site-library/fstcore  # exit 0 only if nobody maps it
+  agent_sync.py who-uses /usr/local/lib/shared/fstcore           # processes mapping these files
+  agent_sync.py gate /usr/local/lib/shared/fstcore  # exit 0 only if nobody maps it
 """
 import argparse, datetime as dt, fcntl, json, os, re, shlex, socket, subprocess, sys, time, uuid
 

@@ -20,7 +20,7 @@ import tempfile
 from xml.sax.saxutils import escape
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-W, H = 1600, 948
+W, H = 1200, 560
 FONT = "Inter, Helvetica, Arial, sans-serif"
 
 # ---------------------------------------------------------------- palette
@@ -100,110 +100,48 @@ def label(x, y, lines, anchor="start"):
 # ================================================================= layout
 rect(0.75, 0.75, W - 1.5, H - 1.5, CARD, CARD_EDGE, rx=22, sw=1.5)  # opaque card
 
-# ---- left column: agents ------------------------------------------------
-panel(32, 32, 280, 404, GREY, "AGENTS")
-AX, AW = 48, 248
-box(AX, 84, AW, 72, GREY, "Coordinator agent", ["Claude Code"])
-box(AX, 172, AW, 72, GREY, "Sub-agents")
-box(AX, 260, AW, 72, GREY, "Codex worker")
-box(AX, 348, AW, 72, GREY, "Headless tasks", ["claude -p / codex exec / API"])
-box(AX, 578, AW, 82, GREY, "Owner (human)", ["Discord / phone"], fill=GREY[0])
-box(AX, 680, AW, 72, GREY, "Agents of other users", ["other containers"], fill=GREY[0])
+# ---- left: agents ---------------------------------------------------------
+panel(32, 32, 250, 400, GREY, "AGENTS")
+box(48, 70, 218, 76, GREY, "Coordinator", ["Claude Code"])
+box(48, 160, 218, 76, GREY, "Sub-agents + workers", ["Claude, Codex, API"])
+box(48, 250, 218, 76, GREY, "Agents of other users", ["other containers"], fill=GREY[0])
+box(48, 340, 218, 76, GREY, "Owner (human)", ["terminal / phone"], fill=GREY[0])
 
-# ---- centre: the core ---------------------------------------------------
-panel(384, 32, 1184, 668, CORE, "")
-text(404, 63, "hivewright", size=19, bold=True, fill=INK)
-text(512, 63, "core", size=14, fill=INK2)
-# legend
-prims.append(dict(k="line", pts=[[1386, 58], [1424, 58]], stroke=GREY[1], sw=1.5, dash=1))
-text(1432, 62.5, "optional plugin", size=12.5, fill=INK2)
+# ---- centre: the core -------------------------------------------------------
+panel(330, 32, 570, 400, CORE, "")
+text(350, 63, "hivewright", size=19, bold=True, fill=INK)
+text(458, 63, "core: generic, stdlib only", size=14, fill=INK2)
+panel(346, 84, 538, 124, BLUE, "COORDINATE")
+box(360, 120, 118, 74, BLUE, "Messages", ["+ acks"])
+box(488, 120, 118, 74, BLUE, "Locks", ["+ install gate"])
+box(616, 120, 118, 74, BLUE, "Job runner", ["+ handoffs"])
+box(744, 120, 126, 74, BLUE, "Task board", ["one truth"])
+panel(346, 222, 262, 196, GREEN, "REMEMBER")
+box(360, 258, 234, 70, GREEN, "Shared catalog (hm)", ["what was done before"])
+box(360, 338, 234, 70, GREEN, "Recall hook", ["rules + earlier work"])
+panel(622, 222, 262, 196, AMBER, "GUARD")
+box(636, 258, 234, 70, AMBER, "Hooks + stop guard", ["waiter lint, wake-up"])
+box(636, 338, 234, 70, AMBER, "Budgets + watchers", ["memory, API, stalls"])
 
-# row 1: hooks | guards and budgets | watchers
-panel(404, 84, 430, 222, PURPLE, "HOOKS  (Claude Code)")
-hooks = [
-    ("SessionStart", "context + handoff brief"),
-    ("UserPromptSubmit / PreToolUse(Agent)", "recall injection"),
-    ("Stop", "stop guard + self-re-arming inbox waiter"),
-    ("PreCompact", "handoff"),
-    ("PreToolUse(Bash)", "waiter lint"),
-]
-for i, (name, what) in enumerate(hooks):
-    y = 118 + i * 36
-    rect(416, y, 406, 30, WHITE, PURPLE[1], rx=7, sw=1.2)
-    text(426, y + 20, name, size=13, bold=True, fill=INK)
-    text(812, y + 20, what, size=13, fill=INK2, anchor="end")
-STOP_Y = 118 + 2 * 36 + 15
+# ---- right: plugins -----------------------------------------------------------
+panel(948, 32, 220, 400, PURPLE, "PLUGINS")
+box(964, 70, 188, 76, PURPLE, "bioinformatics", ["source cache, R gate"], dash=True)
+box(964, 160, 188, 76, PURPLE, "discord", ["phone chat bridge"], dash=True)
+box(964, 250, 188, 76, PURPLE, "ml-lab (sketch)", ["runs, eval gates"], dash=True)
+box(964, 340, 188, 76, PURPLE, "your field", ["plugin.json"], dash=True)
 
-panel(904, 84, 410, 222, AMBER, "GUARDS AND BUDGETS")
-box(920, 124, 183, 78, AMBER, ["Capacity / urgency", "guard"])
-box(1115, 124, 183, 78, AMBER, "Resource budget", ["shared memory /", "CPU claims"])
-box(920, 214, 183, 78, AMBER, "API spend guard")
-box(1115, 214, 183, 78, AMBER, "Process sweep")
+# ---- bottom: plain files ----------------------------------------------------------
+panel(32, 472, 1136, 56, GREY, "")
+text(600, 506, "Shared state: plain files with atomic writes (inboxes, locks, jobs, board, catalog)",
+     size=14.5, bold=True, fill=INK, anchor="middle")
 
-panel(1334, 84, 214, 222, AMBER, "WATCHERS")
-box(1350, 124, 182, 78, AMBER, "Presence supervisor", ["quiet hours"])
-box(1350, 214, 182, 78, AMBER, "Progress watch", ["stalled jobs"])
-
-# row 2: coordination
-panel(404, 356, 1144, 132, BLUE, "COORDINATION")
-CY, CH = 390, 82
-box(420, CY, 242, CH, BLUE, "Messages + acks", ["inboxes"])
-box(772, CY, 242, CH, BLUE, "Job runner", ["frozen argv, --after chains,", "DONE handoffs"])
-box(1030, CY, 242, CH, BLUE, "Task board", ["single source of truth"])
-box(1288, CY, 242, CH, BLUE, "Leased locks + install gate")
-
-# row 3: plugins and memory
-RY, RH = 578, 82
-box(420, RY, 242, RH, GREY, "Discord bridge", ["plugin"], dash=True)
-panel(772, 544, 500, 132, GREEN, "MEMORY / RECALL")
-box(788, RY, 228, RH, GREEN, "hivemind catalog (hm)", ["earlier scripts, reports, figures,", "notes; personal indices"])
-box(1028, RY, 228, RH, GREEN, "recall", ["rules + done before +", "code + versions"])
-box(1288, RY, 242, RH, GREY, "R install gate", ["plugin"], dash=True)
-
-# ---- bottom band: shared state on disk -----------------------------------
-panel(32, 784, 1536, 132, GREY, "SHARED STATE ON DISK")
-SY, SH = 824, 76
-box(48, SY, 336, SH, GREY, "External mailbox", ["world-writable, signed messages"])
-box(504, SY, 336, SH, GREY, "state/", ["inboxes, locks, jobs, logs"])
-box(860, SY, 336, SH, GREY, "hivemind data", ["catalog, notes, indices"])
-box(1216, SY, 336, SH, GREY, "Source cache", ["shared HTTP records"])
-
-# ---- flows ----------------------------------------------------------------
-# hooks wake the coordinator
-arrow([(404, 120), (296, 120)])
-label(349, 94, ["wake +", "context"], anchor="middle")
-# agents <-> messages
-arrow([(312, 414), (420, 414)], start=True)
-label(349, 404, "messages", anchor="middle")
-# guards block a Stop
-arrow([(904, STOP_Y), (834, STOP_Y)])
-label(869, STOP_Y - 24, ["block", "a Stop"], anchor="middle")
-# guards read board + jobs
-arrow([(1022, 356), (1022, 306)])
-label(1034, 336, "read board + jobs")
-# job runner -> messages
-arrow([(772, 431), (662, 431)])
-label(717, 421, "DONE handoff", anchor="middle")
-# Discord bridge <-> inbox ; owner <-> Discord bridge
-arrow([(541, RY), (541, CY + CH)], start=True)
-label(553, 536, "to / from inbox")
-arrow([(296, 619), (420, 619)], start=True)
-label(349, 609, "notify / reply", anchor="middle")
-# R install gate plugs into the install gate
-arrow([(1409, RY), (1409, CY + CH)], dash=True)
-label(1421, 536, "R packages")
-# coordination <-> state on disk
-arrow([(717, 488), (717, SY)], start=True)
-label(729, 746, "read / write state")
-# hm / recall read the catalog
-arrow([(1022, SY), (1022, 676)])
-label(1034, 746, "read catalog + notes")
-# other users' agents <-> external mailbox <-> inboxes
-arrow([(260, 752), (260, SY)], start=True)
-label(248, 772, "signed messages", anchor="end")
-arrow([(384, SY + SH / 2), (504, SY + SH / 2)], start=True)
-label(444, SY + SH / 2 - 10, "verify, deliver", anchor="middle")
-
+# ---- flows -----------------------------------------------------------------------
+arrow([(282, 108), (330, 108)], start=True)
+arrow([(282, 198), (330, 198)], start=True)
+arrow([(282, 288), (330, 288)], start=True)
+arrow([(282, 378), (330, 378)], start=True)
+arrow([(900, 240), (948, 240)], start=True, dash=True)
+arrow([(600, 432), (600, 472)], start=True)
 
 # ================================================================ checks
 def _lum(hexcol):
@@ -230,9 +168,8 @@ def write_svg(path):
     o = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d" '
          'role="img" aria-labelledby="t d" font-family="%s">' % (W, H, W, H, FONT),
          '<title id="t">hivewright architecture</title>',
-         '<desc id="d">Agents on the left talk to the hivewright core (hooks, guards and budgets, '
-         'watchers, coordination, memory and recall, optional plugins), which keeps all shared '
-         'state on disk.</desc>']
+         '<desc id="d">Agents on the left use the hivewright core (coordination, memory, guards), '
+         'which keeps all state in plain files and loads optional field plugins on the right.</desc>']
     f = lambda v: ("%.2f" % v).rstrip("0").rstrip(".")
     for p in prims:
         if p["k"] == "rect":

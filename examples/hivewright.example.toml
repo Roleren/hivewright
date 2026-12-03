@@ -11,8 +11,7 @@ keydir       = "~/.config/hivewright/keys"        # signing keys for external ma
 hivemind_dir = "~/.local/share/hivewright/hivemind"
 # digest     = "~/.local/share/hivewright/digest.json"   # optional ops digest read by tick/handoff/capacity
 # project_dir = "~/work/main-project"               # the coordinator's Claude Code project (transcripts, memory)
-# source_cache = "/srv/shared/source_cache"         # shared HTTP record cache (source-cache command)
-# pipeline_session_globs = ["/data/pipeline/session_logs"]   # progress watch: stage heartbeat folders
+# pipeline_session_globs = ["/data/pipeline/session_logs"]   # progress watch: folders with stage_heartbeat/*.json
 
 [agents]
 coordinator = "lead"             # the main agent the hooks and watchers serve
@@ -22,6 +21,10 @@ remote_worker = "remote-claude"  # an agent in another container reached through
 retired = []                     # agent ids whose leftover waiters may be swept
 owner_timezone = "Europe/Oslo"   # quiet hours and weekends for pages
 
+[plugins]
+enabled = []                       # e.g. ["bioinformatics"]; see src/hivewright/plugins/README.md
+# dirs  = ["~/my_hivewright_plugins"]
+
 [presence]
 external_agents = ["remote-claude", "bob-claude"]   # watched for unread mail
 status_only     = ["bob-claude"]                    # shown on the status page, never paged about
@@ -30,7 +33,7 @@ status_only     = ["bob-claude"]                    # shown on the status page, 
 rule_globs  = ["~/.claude/skills/*/SKILL.md", "AGENTS.md", "docs/*.md"]   # where RULES lines come from
 code_roots  = ["~/src/mylib"]          # searched for existing fast implementations
 packages    = ["mylib"]                # names that trigger the VERSIONS section
-# site_libraries = ["/usr/local/lib/R/site-library"]
+# site_libraries = ["/usr/lib/python3/dist-packages"]   # installed-package folders whose versions recall reports
 
 [hivemind]
 sources = [

@@ -29,10 +29,10 @@ SKIP_PATH = re.compile(r"(?:/hivemind|" + re.escape(HMD.rstrip("/")) + r")/(eval
 DENY_TEXT = re.compile(C.HM_EXCLUDE_TEXT_RE or r"(?!x)x", re.I)
 SECRETLIKE = re.compile(r"(?:sk-|ghp_|xox[bp]-|ya29\.)[\w\-]{10,}|\b(?=[A-Za-z0-9+/]*\d)(?=[A-Za-z0-9+/]*[a-z])(?=[A-Za-z0-9+/]*[A-Z])[A-Za-z0-9+/]{40,}={0,2}")
 PRUNE_DIR = {".git", "__pycache__", "node_modules", "renv", "plotcache", "cache", "libs", "private_R_lib", "private_python",
-             "tmp", "temp", "logs", "log", ".Rproj.user", "backups", "state", "source_cache", "site-library", "work", "STAR_index"}
+             "tmp", "temp", "logs", "log", "backups", "state", "work"} | set(C.get("hivemind", "prune_dirs", []))
 TEXT_EXT = {".md", ".txt", ".rmd", ".qmd"}
 SCRIPT_EXT = {".r", ".py", ".sh"}
-DATA_EXT = {".csv", ".tsv", ".fst", ".rds", ".qs", ".gz", ".parquet", ".bed", ".bigwig", ".bw", ".h5", ".json", ".xlsx"}
+DATA_EXT = {".csv", ".tsv", ".fst", ".rds", ".gz", ".parquet", ".json", ".xlsx"} | set(C.get("hivemind", "data_ext", []))
 FIG_EXT = {".png", ".pdf", ".svg", ".jpg", ".jpeg", ".pptx", ".html", ".docx"}
 REPORT_NAMES = ["REPORT.md", "final.md", "README.md", "HANDOFF.md", "summary.md", "STATUS.md", "BRIEFING.md", "RESULTS.md",
                 "NOTES.md", "prompt.md"]
@@ -547,11 +547,12 @@ def products():
     products.tsv older than 24 h (or missing) and [hivemind].products_root set -> products_build.py is started detached
     at nice 19; this build uses the old file."""
     p = C.hm_data("products.tsv")
-    if C.HM_PRODUCTS_ROOT and (not os.path.exists(p) or time.time() - os.path.getmtime(p) > 86400):
+    pscript = C.plugin_script("products_build.py")
+    if C.HM_PRODUCTS_ROOT and pscript and (not os.path.exists(p) or time.time() - os.path.getmtime(p) > 86400):
         lk = C.hm_data(".products_build.started")
         if not os.path.exists(lk) or time.time() - os.path.getmtime(lk) > 3 * 3600:
             open(lk, "w").close()
-            subprocess.Popen(["nice", "-n", "19", sys.executable, f"{HERE}/products_build.py", "--quiet"], cwd=HMD,
+            subprocess.Popen(["nice", "-n", "19", sys.executable, pscript, "--quiet"], cwd=HMD,
                              stdout=subprocess.DEVNULL, stderr=open(C.hm_data(".products_build.log"), "w"), start_new_session=True)
     if not os.path.exists(p):
         return

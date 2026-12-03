@@ -10,8 +10,16 @@ standard library and plain files, so the agents of every user can share it.
 
 ![hivewright architecture](docs/img/architecture.png)
 
-It grew out of months of running a scientific data-processing server with several Claude Code and Codex agents around
-the clock. Every guard in it exists because something went wrong without it.
+The core is domain-neutral. Field-specific parts are optional [plugins](src/hivewright/plugins/README.md); two ship in
+the box (a bioinformatics plugin and a Discord bridge), and [docs/FIELDS.md](docs/FIELDS.md) sketches others (ML labs,
+monorepo teams). It grew out of months of running a shared compute server with several Claude Code and Codex agents
+around the clock. Every guard in it exists because something went wrong without it.
+
+## When to use it
+
+- Two or more agents (or an agent and a person) share a machine, a cluster or a repository.
+- Work takes hours, so jobs must outlive sessions and report back.
+- You want agents to find earlier work before redoing it, and to be stopped before they break each other's runs.
 
 ## What you get
 
@@ -27,7 +35,7 @@ the clock. Every guard in it exists because something went wrong without it.
 | **Guards and budgets** | `capacity`, `budget`, `api-guard`, `codex-quota`, `clear-path`, `sweep` | Idle workers with fitting tasks get flagged. Memory and CPU are claimed across users. API spend is capped per day and per credit balance. Context size is watched before `/clear`, and orphaned waiters are swept. |
 | **Watchers** | `presence`, `progress`, `triage` | Mail an agent is not picking up raises an alarm, with quiet hours and self-heal before paging. Stalled long jobs are spotted from heartbeats. Urgent mail wakes the agent now; the rest arrives as a digest. |
 | **Headless runners** | `run claude_task / codex_task / api_task / codex_worker` | Bounded one-shot tasks get a slot gate, a per-run cost cap, and a task folder holding the prompt, events, final message and exit code. The preamble lists the allowed write folders. |
-| **Plugins** | `discord` (optional), R library gate | A Discord bridge lets the owner chat with the coordinator from a phone. Only verified user IDs are accepted, and every message is checked against a private ledger. |
+| **Plugins** | `hivewright plugins`, `plugin.json` | A plugin adds recall rules, commands, runners and config defaults for one field without touching the core. Bundled: `discord` (phone chat bridge, verified user IDs only) and `bioinformatics` (shared public-record cache, stored-products catalog, R defaults). |
 
 ## Install
 
@@ -58,9 +66,11 @@ sweep and watchers read `/proc`.
    `hivewright sync job add --id hm-refresh --owner <you> --authorized-by "<who>" -- bash -c 'while true; do nice hivewright hm-build --quiet; sleep 1800; done'`.
    Tell every agent, in its AGENTS.md or CLAUDE.md: *"before searching or starting an analysis, run 2-3
    `hivewright hm "<words>"` queries"*.
-6. **Watchers (optional).** Add `hivewright presence --loop 60` and `hivewright progress loop --interval 60` as
+6. **Plugins (optional).** List the ones you need under `[plugins] enabled = [...]`, or write your own
+   ([plugins/README.md](src/hivewright/plugins/README.md)).
+7. **Watchers (optional).** Add `hivewright presence --loop 60` and `hivewright progress loop --interval 60` as
    runner jobs. Add `hivewright discord run` if you set up the bridge ([docs/DISCORD_SETUP.md](docs/DISCORD_SETUP.md)).
-7. **Other users.** Give them read access to the package (or the mailbox `tool/` copy) and write access to the mailbox
+8. **Other users.** Give them read access to the package (or the mailbox `tool/` copy) and write access to the mailbox
    only. They use `sync external send/inbox --wake/ack`, and their agents never touch your state.
 
 The full protocol, with the rules every agent follows, is in [docs/PROTOCOL.md](docs/PROTOCOL.md).
@@ -86,16 +96,16 @@ src/hivewright/          one stdlib script per tool (callable by path from hooks
   cli.py                 `hivewright <command>` front door
   hooks/  runners/       Claude Code hook scripts, headless task runners
   data/                  generic seeds: synonyms, tags, brief template, runner preambles
-  plugins/discord/       optional Discord bridge
+  plugins/               optional field plugins: plugin.json + scripts (discord, bioinformatics); README explains the interface
 tools/make_shims.py      keep old paths working when migrating a legacy flat install
-examples/                config, Claude Code settings, Codex snippet, budget policy
-docs/                    ARCHITECTURE, PROTOCOL, MIGRATING, Discord setup
+examples/                config, Claude Code settings, Codex snippet, budget policy, example ml_lab plugin
+docs/                    ARCHITECTURE, PROTOCOL, FIELDS, MIGRATING, Discord setup
 tests/                   `HIVEWRIGHT_TEST_TMP=<scratch dir> python3 tests/run_all.py` (temporary instance; one temp dir per run, removed after)
 ```
 
 ## Status
 
-0.1: extracted from a production setup and generalised. The tools are stable in daily use, while the configuration
+0.2 (in progress): extracted from a production setup and generalised; field-specific code moved into plugins. The tools are stable in daily use, while the configuration
 surface is new. The next step (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)) is splitting the flat scripts into
 subpackages behind the same commands.
 

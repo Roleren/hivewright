@@ -39,5 +39,5 @@ demote_path_regex = '_copy|/archive|_snapshot|\.bak'
 rule_globs = ["~/.claude/skills/*/SKILL.md", "AGENTS.md", "agent_docs/*.md"]
 code_roots = ["~/src/mypackage"]
 packages = ["mypackage"]
-# site_libraries = ["/usr/local/lib/R/site-library"]
+# site_libraries = ["/usr/lib/python3/dist-packages"]   # installed-package folders whose versions recall reports
 # staged_lib_globs = ["~/staged_libs/*"]

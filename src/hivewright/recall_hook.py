@@ -41,14 +41,14 @@ WAITER_RULE = ("RULE waiter (put this line in the sub-agent prompt): Waiting: ne
                "shell). Wait on a done-marker file your job writes, on a real pid (kill -0 PID), or on 'agent_sync.py job show "
                "<id>' state, always with a time limit (timeout N bash -c '...' or a deadline), and say what happens on expiry. "
                "Leave no background loop running when you hand back. (waiter_lint.py blocks violations.)")
-# 2026-12-02 (ops_fixes_20261202): source_cache rule ported back from v1 (recall_hook.py TRIGGERS); deterministic over the
-# FULL text (recall sees only ~40 words). Injected on every matching prompt / Agent launch / wake, no per-session dedup.
-SRC_TRIG = re.compile(r"\b(NCBI|E-?utilities|efetch|esearch|GEO\b|GSE\d|GSM\d|SRA\b|SRP\d|SRR\d|SRX\d|ERR\d|BioProject|PRJ[NEDA]|"
-                      r"BioSample|SAM[NED]\d|ENA\b|PubMed|PMID|PMC\b|PMC\d|Europe ?PMC|Cellosaurus|paper|publication|"
-                      r"first author|affiliation)", re.I)
-SRC_RULE = ("RULE source_cache: fetch GEO/SRA/BioProject/BioSample/ENA/PubMed/PMC/Europe PMC/Cellosaurus ONLY via "
-            "hivewright source-cache get <kind> <id> (or `from source_cache import get`); "
-            "never direct HTTP or a private cache. Put this line verbatim in every sub-agent prompt that may fetch such records.")
+# Rules contributed by enabled plugins ("recall_rules" in plugin.json): deterministic over the FULL text (recall itself
+# sees only ~40 words). Injected on every matching prompt / Agent launch / wake, no per-session dedup.
+PLUGIN_RULES = [(re.compile(r["trigger"], re.I if "i" in r.get("flags", "i") else 0), r["rule"])
+                for m in C.plugins() for r in m.get("recall_rules", [])]
+
+
+def plugin_rules(txt):
+    return [rule for trig, rule in PLUGIN_RULES if trig.search(txt)]
 
 
 def seen_path(sid):
@@ -177,8 +177,7 @@ def main():
     if len(sys.argv) > 1 and sys.argv[1] == "wake":
         txt = " ".join(sys.argv[2:])
         out = build(txt[:600], 3, False, os.environ.get("HOOK_SESSION_ID", ""))
-        if SRC_TRIG.search(txt):
-            out = "\n".join(x for x in (out, SRC_RULE) if x)
+        out = "\n".join(x for x in [out] + plugin_rules(txt) if x)
         print(out)
         return
     try:
@@ -199,8 +198,7 @@ def main():
         out = "\n".join(x for x in (out, capacity_line(sid)) if x)       # urgency_enforcement_20261203
     full = ev.get("prompt", "") if name == "UserPromptSubmit" else \
         f"{(ev.get('tool_input') or {}).get('description', '')} {(ev.get('tool_input') or {}).get('prompt', '')}"
-    if SRC_TRIG.search(full):
-        out = "\n".join(x for x in (out, SRC_RULE) if x)
+    out = "\n".join(x for x in [out] + plugin_rules(full) if x)
     if name == "PreToolUse":
         ti = ev.get("tool_input", {}) or {}
         if WAITER_TRIG.search(f"{ti.get('description', '')} {ti.get('prompt', '')}"):

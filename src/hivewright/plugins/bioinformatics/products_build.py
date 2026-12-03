@@ -13,7 +13,7 @@ Writes HIVEMIND_DIR/products.tsv (atomic). hm_build.py indexes it as row kind 'p
 products.tsv is older than 24 h. Read-only on all data.
 """
 import os, re, sys, glob, json, time, random, fnmatch, itertools, subprocess, collections, datetime as dt
-import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))))
 import hw_config as C  # noqa: E402
 
 BD = C.HM_PRODUCTS_ROOT.rstrip("/") if C.HM_PRODUCTS_ROOT else ""
