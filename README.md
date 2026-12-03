@@ -90,7 +90,7 @@ src/hivewright/          one stdlib script per tool (callable by path from hooks
 tools/make_shims.py      keep old paths working when migrating a legacy flat install
 examples/                config, Claude Code settings, Codex snippet, budget policy
 docs/                    ARCHITECTURE, PROTOCOL, MIGRATING, Discord setup
-tests/                   `python3 tests/run_all.py` (every test runs against a temporary instance)
+tests/                   `HIVEWRIGHT_TEST_TMP=<scratch dir> python3 tests/run_all.py` (temporary instance; one temp dir per run, removed after)
 ```
 
 ## Status

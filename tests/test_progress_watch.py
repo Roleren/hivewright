@@ -4,7 +4,7 @@ Cases: hung job (blocked on a FIFO, 0 CPU), silently dead pid watch, slow-but-al
 Discord only on the repeat and never while the terminal is active, recovery message, pipeline stage heartbeat (exact
 rule), and a replay of the 2026-11-30 retrim-local-w05g log (pipe_counts hang at ~09:52 while the log kept growing).
 Run: python3 tests/test_progress_watch.py"""
-import datetime as dt, glob, json, os, re, shutil, subprocess, sys, tempfile, time, unittest
+import datetime as dt, glob, json, os, re, shutil, signal, subprocess, sys, tempfile, time, unittest
 
 SRC = os.environ.get("AGENT_SYNC_SRC") or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src", "hivewright")
 W05G_LOG = os.path.join(SRC, "state", "jobs", "retrim-local-w05g.log")
@@ -29,9 +29,15 @@ class Base(unittest.TestCase):
         json.dump(A_write, open(os.path.join(self.home, "jobs", "runner.health.json"), "w"))
 
     def tearDown(self):
+        # kill each fixture's whole process group (started with start_new_session=True): killing only the parent left
+        # forked subshells such as `( read x < fifo3 ) &` running forever with the parent bash's command line
         for p in self.procs:
             try:
-                p.kill(); p.wait(5)
+                os.killpg(p.pid, signal.SIGKILL)
+            except (ProcessLookupError, PermissionError):
+                pass
+            try:
+                p.wait(5)
             except Exception:
                 pass
         shutil.rmtree(self.tmp, ignore_errors=True)
