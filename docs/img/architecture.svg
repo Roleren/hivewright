@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 948" width="1600" height="948" role="img" aria-labelledby="t d" font-family="Inter, Helvetica, Arial, sans-serif">
+<title id="t">hivewright architecture</title>
+<desc id="d">Agents on the left talk to the hivewright core (hooks, guards and budgets, watchers, coordination, memory and recall, optional plugins), which keeps all shared state on disk.</desc>
+<rect x="0.75" y="0.75" width="1598.5" height="946.5" rx="22" fill="#FFFFFF" stroke="#D5DAE0" stroke-width="1.5"/>
+<rect x="32" y="32" width="280" height="404" rx="14" fill="#F0F2F5" stroke="#8793A0" stroke-width="1.5"/>
+<text x="48" y="55" font-size="13" font-weight="700" fill="#3D4852">AGENTS</text>
+<rect x="48" y="84" width="248" height="72" rx="9" fill="#FFFFFF" stroke="#8793A0" stroke-width="1.5"/>
+<text x="172" y="116.25" font-size="14.5" font-weight="700" fill="#1F2933" text-anchor="middle">Coordinator agent</text>
+<text x="172" y="133.75" font-size="13" fill="#48535F" text-anchor="middle">Claude Code</text>
+<rect x="48" y="172" width="248" height="72" rx="9" fill="#FFFFFF" stroke="#8793A0" stroke-width="1.5"/>
+<text x="172" y="213" font-size="14.5" font-weight="700" fill="#1F2933" text-anchor="middle">Sub-agents</text>
+<rect x="48" y="260" width="248" height="72" rx="9" fill="#FFFFFF" stroke="#8793A0" stroke-width="1.5"/>
+<text x="172" y="301" font-size="14.5" font-weight="700" fill="#1F2933" text-anchor="middle">Codex worker</text>
+<rect x="48" y="348" width="248" height="72" rx="9" fill="#FFFFFF" stroke="#8793A0" stroke-width="1.5"/>
+<text x="172" y="380.25" font-size="14.5" font-weight="700" fill="#1F2933" text-anchor="middle">Headless tasks</text>
+<text x="172" y="397.75" font-size="13" fill="#48535F" text-anchor="middle">claude -p / codex exec / API</text>
+<rect x="48" y="578" width="248" height="82" rx="9" fill="#F0F2F5" stroke="#8793A0" stroke-width="1.5"/>
+<text x="172" y="615.25" font-size="14.5" font-weight="700" fill="#1F2933" text-anchor="middle">Owner (human)</text>
+<text x="172" y="632.75" font-size="13" fill="#48535F" text-anchor="middle">Discord / phone</text>
+<rect x="48" y="680" width="248" height="72" rx="9" fill="#F0F2F5" stroke="#8793A0" stroke-width="1.5"/>
+<text x="172" y="712.25" font-size="14.5" font-weight="700" fill="#1F2933" text-anchor="middle">Agents of other users</text>
+<text x="172" y="729.75" font-size="13" fill="#48535F" text-anchor="middle">other containers</text>
+<rect x="384" y="32" width="1184" height="668" rx="14" fill="#F8F9FB" stroke="#AEB7C1" stroke-width="1.5"/>
+<text x="404" y="63" font-size="19" font-weight="700" fill="#1F2933">hivewright</text>
+<text x="512" y="63" font-size="14" fill="#48535F">core</text>
+<polyline points="1386,58 1424,58" fill="none" stroke="#8793A0" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="1432" y="62.5" font-size="12.5" fill="#48535F">optional plugin</text>
+<rect x="404" y="84" width="430" height="222" rx="14" fill="#ECE7F6" stroke="#7A62B0" stroke-width="1.5"/>
+<text x="420" y="107" font-size="13" font-weight="700" fill="#523C88">HOOKS  (Claude Code)</text>
+<rect x="416" y="118" width="406" height="30" rx="7" fill="#FFFFFF" stroke="#7A62B0" stroke-width="1.2"/>
+<text x="426" y="138" font-size="13" font-weight="700" fill="#1F2933">SessionStart</text>
+<text x="812" y="138" font-size="13" fill="#48535F" text-anchor="end">context + handoff brief</text>
+<rect x="416" y="154" width="406" height="30" rx="7" fill="#FFFFFF" stroke="#7A62B0" stroke-width="1.2"/>
+<text x="426" y="174" font-size="13" font-weight="700" fill="#1F2933">UserPromptSubmit / PreToolUse(Agent)</text>
+<text x="812" y="174" font-size="13" fill="#48535F" text-anchor="end">recall injection</text>
+<rect x="416" y="190" width="406" height="30" rx="7" fill="#FFFFFF" stroke="#7A62B0" stroke-width="1.2"/>
+<text x="426" y="210" font-size="13" font-weight="700" fill="#1F2933">Stop</text>
+<text x="812" y="210" font-size="13" fill="#48535F" text-anchor="end">stop guard + self-re-arming inbox waiter</text>
+<rect x="416" y="226" width="406" height="30" rx="7" fill="#FFFFFF" stroke="#7A62B0" stroke-width="1.2"/>
+<text x="426" y="246" font-size="13" font-weight="700" fill="#1F2933">PreCompact</text>
+<text x="812" y="246" font-size="13" fill="#48535F" text-anchor="end">handoff</text>
+<rect x="416" y="262" width="406" height="30" rx="7" fill="#FFFFFF" stroke="#7A62B0" stroke-width="1.2"/>
+<text x="426" y="282" font-size="13" font-weight="700" fill="#1F2933">PreToolUse(Bash)</text>
+<text x="812" y="282" font-size="13" fill="#48535F" text-anchor="end">waiter lint</text>
+<rect x="904" y="84" width="410" height="222" rx="14" fill="#FAEBD7" stroke="#BD7C33" stroke-width="1.5"/>
+<text x="920" y="107" font-size="13" font-weight="700" fill="#7F4B12">GUARDS AND BUDGETS</text>
+<rect x="920" y="124" width="183" height="78" rx="9" fill="#FFFFFF" stroke="#BD7C33" stroke-width="1.5"/>
+<text x="1011.5" y="159.25" font-size="14.5" font-weight="700" fill="#1F2933" text-anchor="middle">Capacity / urgency</text>
+<text x="1011.5" y="176.75" font-size="14.5" font-weight="700" fill="#1F2933" text-anchor="middle">guard</text>
+<rect x="1115" y="124" width="183" height="78" rx="9" fill="#FFFFFF" stroke="#BD7C33" stroke-width="1.5"/>
+<text x="1206.5" y="150.5" font-size="14.5" font-weight="700" fill="#1F2933" text-anchor="middle">Resource budget</text>
+<text x="1206.5" y="168" font-size="13" fill="#48535F" text-anchor="middle">shared memory /</text>
+<text x="1206.5" y="185.5" font-size="13" fill="#48535F" text-anchor="middle">CPU claims</text>
+<rect x="920" y="214" width="183" height="78" rx="9" fill="#FFFFFF" stroke="#BD7C33" stroke-width="1.5"/>
+<text x="1011.5" y="258" font-size="14.5" font-weight="700" fill="#1F2933" text-anchor="middle">API spend guard</text>
+<rect x="1115" y="214" width="183" height="78" rx="9" fill="#FFFFFF" stroke="#BD7C33" stroke-width="1.5"/>
+<text x="1206.5" y="258" font-size="14.5" font-weight="700" fill="#1F2933" text-anchor="middle">Process sweep</text>
+<rect x="1334" y="84" width="214" height="222" rx="14" fill="#FAEBD7" stroke="#BD7C33" stroke-width="1.5"/>
+<text x="1350" y="107" font-size="13" font-weight="700" fill="#7F4B12">WATCHERS</text>
+<rect x="1350" y="124" width="182" height="78" rx="9" fill="#FFFFFF" stroke="#BD7C33" stroke-width="1.5"/>
+<text x="1441" y="159.25" font-size="14.5" font-weight="700" fill="#1F2933" text-anchor="middle">Presence supervisor</text>
+<text x="1441" y="176.75" font-size="13" fill="#48535F" text-anchor="middle">quiet hours</text>
+<rect x="1350" y="214" width="182" height="78" rx="9" fill="#FFFFFF" stroke="#BD7C33" stroke-width="1.5"/>
+<text x="1441" y="249.25" font-size="14.5" font-weight="700" fill="#1F2933" text-anchor="middle">Progress watch</text>
+<text x="1441" y="266.75" font-size="13" fill="#48535F" text-anchor="middle">stalled jobs</text>
+<rect x="404" y="356" width="1144" height="132" rx="14" fill="#E4EDF7" stroke="#4F7CAC" stroke-width="1.5"/>
+<text x="420" y="379" font-size="13" font-weight="700" fill="#2B5682">COORDINATION</text>
+<rect x="420" y="390" width="242" height="82" rx="9" fill="#FFFFFF" stroke="#4F7CAC" stroke-width="1.5"/>
+<text x="541" y="427.25" font-size="14.5" font-weight="700" fill="#1F2933" text-anchor="middle">Messages + acks</text>
+<text x="541" y="444.75" font-size="13" fill="#48535F" text-anchor="middle">inboxes</text>
+<rect x="772" y="390" width="242" height="82" rx="9" fill="#FFFFFF" stroke="#4F7CAC" stroke-width="1.5"/>
+<text x="893" y="418.5" font-size="14.5" font-weight="700" fill="#1F2933" text-anchor="middle">Job runner</text>
+<text x="893" y="436" font-size="13" fill="#48535F" text-anchor="middle">frozen argv, --after chains,</text>
+<text x="893" y="453.5" font-size="13" fill="#48535F" text-anchor="middle">DONE handoffs</text>
+<rect x="1030" y="390" width="242" height="82" rx="9" fill="#FFFFFF" stroke="#4F7CAC" stroke-width="1.5"/>
+<text x="1151" y="427.25" font-size="14.5" font-weight="700" fill="#1F2933" text-anchor="middle">Task board</text>
+<text x="1151" y="444.75" font-size="13" fill="#48535F" text-anchor="middle">single source of truth</text>
+<rect x="1288" y="390" width="242" height="82" rx="9" fill="#FFFFFF" stroke="#4F7CAC" stroke-width="1.5"/>
+<text x="1409" y="436" font-size="14.5" font-weight="700" fill="#1F2933" text-anchor="middle">Leased locks + install gate</text>
+<rect x="420" y="578" width="242" height="82" rx="9" fill="#FFFFFF" stroke="#8793A0" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="541" y="615.25" font-size="14.5" font-weight="700" fill="#1F2933" text-anchor="middle">Discord bridge</text>
+<text x="541" y="632.75" font-size="13" fill="#48535F" text-anchor="middle">plugin</text>
+<rect x="772" y="544" width="500" height="132" rx="14" fill="#E1F1EA" stroke="#3F8F75" stroke-width="1.5"/>
+<text x="788" y="567" font-size="13" font-weight="700" fill="#1F6450">MEMORY / RECALL</text>
+<rect x="788" y="578" width="228" height="82" rx="9" fill="#FFFFFF" stroke="#3F8F75" stroke-width="1.5"/>
+<text x="902" y="606.5" font-size="14.5" font-weight="700" fill="#1F2933" text-anchor="middle">hivemind catalog (hm)</text>
+<text x="902" y="624" font-size="13" fill="#48535F" text-anchor="middle">earlier scripts, reports, figures,</text>
+<text x="902" y="641.5" font-size="13" fill="#48535F" text-anchor="middle">notes; personal indices</text>
+<rect x="1028" y="578" width="228" height="82" rx="9" fill="#FFFFFF" stroke="#3F8F75" stroke-width="1.5"/>
+<text x="1142" y="606.5" font-size="14.5" font-weight="700" fill="#1F2933" text-anchor="middle">recall</text>
+<text x="1142" y="624" font-size="13" fill="#48535F" text-anchor="middle">rules + done before +</text>
+<text x="1142" y="641.5" font-size="13" fill="#48535F" text-anchor="middle">code + versions</text>
+<rect x="1288" y="578" width="242" height="82" rx="9" fill="#FFFFFF" stroke="#8793A0" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="1409" y="615.25" font-size="14.5" font-weight="700" fill="#1F2933" text-anchor="middle">R install gate</text>
+<text x="1409" y="632.75" font-size="13" fill="#48535F" text-anchor="middle">plugin</text>
+<rect x="32" y="784" width="1536" height="132" rx="14" fill="#F0F2F5" stroke="#8793A0" stroke-width="1.5"/>
+<text x="48" y="807" font-size="13" font-weight="700" fill="#3D4852">SHARED STATE ON DISK</text>
+<rect x="48" y="824" width="336" height="76" rx="9" fill="#FFFFFF" stroke="#8793A0" stroke-width="1.5"/>
+<text x="216" y="858.25" font-size="14.5" font-weight="700" fill="#1F2933" text-anchor="middle">External mailbox</text>
+<text x="216" y="875.75" font-size="13" fill="#48535F" text-anchor="middle">world-writable, signed messages</text>
+<rect x="504" y="824" width="336" height="76" rx="9" fill="#FFFFFF" stroke="#8793A0" stroke-width="1.5"/>
+<text x="672" y="858.25" font-size="14.5" font-weight="700" fill="#1F2933" text-anchor="middle">state/</text>
+<text x="672" y="875.75" font-size="13" fill="#48535F" text-anchor="middle">inboxes, locks, jobs, logs</text>
+<rect x="860" y="824" width="336" height="76" rx="9" fill="#FFFFFF" stroke="#8793A0" stroke-width="1.5"/>
+<text x="1028" y="858.25" font-size="14.5" font-weight="700" fill="#1F2933" text-anchor="middle">hivemind data</text>
+<text x="1028" y="875.75" font-size="13" fill="#48535F" text-anchor="middle">catalog, notes, indices</text>
+<rect x="1216" y="824" width="336" height="76" rx="9" fill="#FFFFFF" stroke="#8793A0" stroke-width="1.5"/>
+<text x="1384" y="858.25" font-size="14.5" font-weight="700" fill="#1F2933" text-anchor="middle">Source cache</text>
+<text x="1384" y="875.75" font-size="13" fill="#48535F" text-anchor="middle">shared HTTP records</text>
+<polyline points="404,120 305,120" fill="none" stroke="#56616D" stroke-width="1.8"/>
+<polygon points="296,120 306,115.4 306,124.6" fill="#56616D"/>
+<text x="349" y="94" font-size="12.5" fill="#48535F" text-anchor="middle">wake +</text>
+<text x="349" y="109" font-size="12.5" fill="#48535F" text-anchor="middle">context</text>
+<polyline points="321,414 411,414" fill="none" stroke="#56616D" stroke-width="1.8"/>
+<polygon points="420,414 410,418.6 410,409.4" fill="#56616D"/>
+<polygon points="312,414 322,409.4 322,418.6" fill="#56616D"/>
+<text x="349" y="404" font-size="12.5" fill="#48535F" text-anchor="middle">messages</text>
+<polyline points="904,205 843,205" fill="none" stroke="#56616D" stroke-width="1.8"/>
+<polygon points="834,205 844,200.4 844,209.6" fill="#56616D"/>
+<text x="869" y="181" font-size="12.5" fill="#48535F" text-anchor="middle">block</text>
+<text x="869" y="196" font-size="12.5" fill="#48535F" text-anchor="middle">a Stop</text>
+<polyline points="1022,356 1022,315" fill="none" stroke="#56616D" stroke-width="1.8"/>
+<polygon points="1022,306 1026.6,316 1017.4,316" fill="#56616D"/>
+<text x="1034" y="336" font-size="12.5" fill="#48535F">read board + jobs</text>
+<polyline points="772,431 671,431" fill="none" stroke="#56616D" stroke-width="1.8"/>
+<polygon points="662,431 672,426.4 672,435.6" fill="#56616D"/>
+<text x="717" y="421" font-size="12.5" fill="#48535F" text-anchor="middle">DONE handoff</text>
+<polyline points="541,569 541,481" fill="none" stroke="#56616D" stroke-width="1.8"/>
+<polygon points="541,472 545.6,482 536.4,482" fill="#56616D"/>
+<polygon points="541,578 536.4,568 545.6,568" fill="#56616D"/>
+<text x="553" y="536" font-size="12.5" fill="#48535F">to / from inbox</text>
+<polyline points="305,619 411,619" fill="none" stroke="#56616D" stroke-width="1.8"/>
+<polygon points="420,619 410,623.6 410,614.4" fill="#56616D"/>
+<polygon points="296,619 306,614.4 306,623.6" fill="#56616D"/>
+<text x="349" y="609" font-size="12.5" fill="#48535F" text-anchor="middle">notify / reply</text>
+<polyline points="1409,578 1409,481" fill="none" stroke="#56616D" stroke-width="1.8" stroke-dasharray="6 4"/>
+<polygon points="1409,472 1413.6,482 1404.4,482" fill="#56616D"/>
+<text x="1421" y="536" font-size="12.5" fill="#48535F">R packages</text>
+<polyline points="717,497 717,815" fill="none" stroke="#56616D" stroke-width="1.8"/>
+<polygon points="717,824 712.4,814 721.6,814" fill="#56616D"/>
+<polygon points="717,488 721.6,498 712.4,498" fill="#56616D"/>
+<text x="729" y="746" font-size="12.5" fill="#48535F">read / write state</text>
+<polyline points="1022,824 1022,685" fill="none" stroke="#56616D" stroke-width="1.8"/>
+<polygon points="1022,676 1026.6,686 1017.4,686" fill="#56616D"/>
+<text x="1034" y="746" font-size="12.5" fill="#48535F">read catalog + notes</text>
+<polyline points="260,761 260,815" fill="none" stroke="#56616D" stroke-width="1.8"/>
+<polygon points="260,824 255.4,814 264.6,814" fill="#56616D"/>
+<polygon points="260,752 264.6,762 255.4,762" fill="#56616D"/>
+<text x="248" y="772" font-size="12.5" fill="#48535F" text-anchor="end">signed messages</text>
+<polyline points="393,862 495,862" fill="none" stroke="#56616D" stroke-width="1.8"/>
+<polygon points="504,862 494,866.6 494,857.4" fill="#56616D"/>
+<polygon points="384,862 394,857.4 394,866.6" fill="#56616D"/>
+<text x="444" y="852" font-size="12.5" fill="#48535F" text-anchor="middle">verify, deliver</text>
+</svg>

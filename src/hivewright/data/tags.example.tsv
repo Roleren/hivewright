@@ -1,0 +1,5 @@
+# hivemind curated tags (example). path<TAB>keywords. A row whose path equals this path (or starts with it + ":";
+# a trailing /** matches everything below) gets these keywords and ranks as a curated artifact. ~ is expanded.
+# Copy to HIVEMIND_DIR/tags.tsv and replace the examples.
+~/projects/example/README.md	project overview start here entry point
+~/projects/example/scripts/**	maintained scripts

@@ -1,0 +1,43 @@
+# hivemind section of a hivewright config (merge into your hivewright.toml).
+# Data (catalog.sqlite, notes.tsv, synonyms.tsv, tags.tsv, products.tsv, indices/) goes to [paths].hivemind_dir
+# (env HM_HOME; default <state_dir>/hivemind). Build with `python3 hm_build.py` (or `hm --build`), query with `hm "words"`.
+
+[paths]
+hivemind_dir = "~/.local/share/hivewright/state/hivemind"
+# same shared directory mounted under different prefixes in different containers
+mount_aliases = [["~/shared/workspace", "~/workspace"]]
+
+[hivemind]
+# folders crawled into the master catalog: reports (README.md, REPORT.md, ...), scripts, docs, figures, data folders
+sources = [
+  { path = "~/shared/workspace/analyses", depth = 4, agent = "analyses" },
+  { path = "~/shared/workspace/scripts", depth = 3, agent = "scripts" },
+  { path = "~/shared/workspace/agent_docs", depth = 2, agent = "docs" },
+]
+# git repositories: commits (kind commit); optional worktree folder (unmerged files) and manuscript legends (kind legend)
+git_repos = [
+  { path = "~/shared/workspace/paper", worktrees = "~/shared/workspace/.paper_worktrees",
+    manuscript_dir = "manuscript", scripts_dir = "scripts" },
+]
+worktree_agents = ["reviewer"]           # worktree folder name prefixes used as agent labels
+func_roots = ["~/src/mypackage"]          # R packages: one row per function in <path>/R (kind func)
+board_files = ["boards/*.md"]             # markdown task boards (relative to [paths].workspace)
+# memory_dir = "~/.claude/projects/<key>/memory"      default: [paths].memory_dir
+# transcripts_dir = "~/.claude/projects/<key>"          default: [paths].claude_projects / project_key
+exclude_regex = 'token|secret|key|credential|oauth|\.cache|\.ssh'   # paths / file names never indexed
+exclude_text_regex = 'confidential|embargo'                         # rows whose title/body match are dropped
+shared_root = "~/shared/workspace"        # personal indices store paths below it as @shared/...
+# prefer_paths = ["/paper/"]              # ranked +1 (default: the git_repos paths)
+demote_path_regex = '_copy|/archive|_snapshot|\.bak'
+# drive_cmd = "Rscript ~/bin/drive_list.R ."           optional: writes drive.tsv (+ plan_doc.txt); `hm --build --drive`
+# drive_root_name = "figures"
+# products_root = "~/data/processed"     optional: stored data products (products_build.py, spec in hivemind_dir)
+# product_scopes = { study = [["study", "studies/*"]], merged = [["merged", "merged/*"]] }
+# products_run_regex = 'RUN\d+'
+
+[recall]
+rule_globs = ["~/.claude/skills/*/SKILL.md", "AGENTS.md", "agent_docs/*.md"]
+code_roots = ["~/src/mypackage"]
+packages = ["mypackage"]
+# site_libraries = ["/usr/local/lib/R/site-library"]
+# staged_lib_globs = ["~/staged_libs/*"]

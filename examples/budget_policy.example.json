@@ -1,0 +1,7 @@
+{
+  "comment": "Shares must sum to 100. reserve_gb is never claimable (OS, interactive sessions, page cache).",
+  "host": "example host (48 CPUs, 512 GB RAM)",
+  "reserve_gb": 80,
+  "allow_burst": true,
+  "shares_percent": {"team-a": 50, "team-b": 30, "other": 20}
+}

@@ -1,0 +1,22 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {"hooks": [{"type": "command", "command": "hivewright hook hook_waiter", "async": true, "asyncRewake": true, "timeout": 86400}]},
+      {"matcher": "startup|clear|compact|resume",
+       "hooks": [{"type": "command", "command": "hivewright hook session_context", "timeout": 30}]}
+    ],
+    "Stop": [
+      {"hooks": [
+        {"type": "command", "command": "hivewright hook stop_guard", "timeout": 15},
+        {"type": "command", "command": "hivewright hook hook_waiter", "async": true, "asyncRewake": true, "timeout": 86400}
+      ]}
+    ],
+    "UserPromptSubmit": [{"hooks": [{"type": "command", "command": "hivewright recall-hook", "timeout": 30}]}],
+    "PreToolUse": [
+      {"matcher": "Agent", "hooks": [{"type": "command", "command": "hivewright recall-hook", "timeout": 30}]},
+      {"matcher": "Bash", "hooks": [{"type": "command", "command": "hivewright waiter-lint", "timeout": 10}]}
+    ],
+    "PreCompact": [{"hooks": [{"type": "command", "command": "hivewright hook precompact_hook", "timeout": 30}]}],
+    "SubagentStop": [{"hooks": [{"type": "command", "command": "hivewright hook reconcile_hook", "timeout": 10, "async": true}]}]
+  }
+}

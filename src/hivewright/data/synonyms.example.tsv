@@ -1,0 +1,20 @@
+# hivemind concept map (example). concept<TAB>terms (comma separated; trailing * = prefix)<TAB>related concepts (optional)
+# Query words that match a term also find rows tagged with the concept. Copy to HIVEMIND_DIR/synonyms.tsv and extend
+# (or: hm syn <concept> "term, term" [related]).
+crash	crash, crashed, traceback, stack trace, segfault, segmentation fault, core dump, exit code, oom, out of memory, killed	error
+error	error, errors, exception*, failure, failed, fatal	crash
+memory	memory, ram, rss, oom, out of memory, swap, mem guard	resources
+resources	cpu, cores, threads, load, disk space, quota, budget	memory
+timeout	timeout, timed out, hang, hung, stuck, stalled, deadlock	crash
+retry	retry, retries, backoff, re-run, rerun, resume	timeout
+queue	queue, queued, job runner, scheduler, worker pool, backlog	job
+job	job, jobs, task, tasks, batch, cron, pipeline run	queue
+test	test, tests, unit test, unittest, pytest, testthat, regression test, ci	
+release	release, releases, publish, published, deploy*, ship	version
+version	version, versions, tag, semver, changelog, upgrade	release
+config	config, configuration, settings, toml, yaml, env var, environment variable	
+lock	lock, locks, mutex, flock, lease, leased	queue
+handoff	handoff, hand off, handover, briefing, status report, summary	
+cache	cache, cached, caching, memoize*, precomputed	
+benchmark	benchmark*, runtime, speed, faster, profiling, profile, latency	
+docs	docs, documentation, readme, guide, how to, howto	

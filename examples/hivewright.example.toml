@@ -1,0 +1,50 @@
+# hivewright configuration. Copy to ~/.config/hivewright/config.toml (or set HIVEWRIGHT_CONFIG) and edit.
+# Every key is optional; environment variables of the same meaning override it (see src/hivewright/hw_config.py).
+
+[paths]
+instance_dir = "~/.local/share/hivewright"     # TODO boards, HANDOFF.md, task folders of the headless runners
+# state_dir  = "~/.local/share/hivewright/state" # inboxes, locks, jobs, logs (default: <instance_dir>/state)
+mailbox      = "/srv/shared/agent_mail"           # world-writable (sticky bit) mailbox for agents of OTHER users
+# The same shared folder can be mounted at different prefixes in different containers:
+mount_aliases = [["/srv/shared", "~/shared"]]
+keydir       = "~/.config/hivewright/keys"        # signing keys for external mail (container-local, 0700)
+hivemind_dir = "~/.local/share/hivewright/hivemind"
+# digest     = "~/.local/share/hivewright/digest.json"   # optional ops digest read by tick/handoff/capacity
+# project_dir = "~/work/main-project"               # the coordinator's Claude Code project (transcripts, memory)
+# source_cache = "/srv/shared/source_cache"         # shared HTTP record cache (source-cache command)
+# pipeline_session_globs = ["/data/pipeline/session_logs"]   # progress watch: stage heartbeat folders
+
+[agents]
+coordinator = "lead"             # the main agent the hooks and watchers serve
+owner       = "alice"            # the human who authorises work (used in messages)
+owner_discord_sender = "discord-alice"
+remote_worker = "remote-claude"  # an agent in another container reached through the mailbox
+retired = []                     # agent ids whose leftover waiters may be swept
+owner_timezone = "Europe/Oslo"   # quiet hours and weekends for pages
+
+[presence]
+external_agents = ["remote-claude", "bob-claude"]   # watched for unread mail
+status_only     = ["bob-claude"]                    # shown on the status page, never paged about
+
+[recall]
+rule_globs  = ["~/.claude/skills/*/SKILL.md", "AGENTS.md", "docs/*.md"]   # where RULES lines come from
+code_roots  = ["~/src/mylib"]          # searched for existing fast implementations
+packages    = ["mylib"]                # names that trigger the VERSIONS section
+# site_libraries = ["/usr/local/lib/R/site-library"]
+
+[hivemind]
+sources = [
+  { path = "~/work", depth = 4, agent = "lead" },
+  { path = "/srv/shared/reports", depth = 3, agent = "shared" },
+]
+board_files = ["~/.local/share/hivewright/TODO/*.md"]
+# git_repos  = [{ path = "~/paper", agent = "paper", worktrees = "~/paper_worktrees", manuscript_dir = "manuscript" }]
+exclude_regex      = "token|secret|key|credential|oauth|\\.cache|\\.ssh"   # never index these paths
+exclude_text_regex = ""                                                    # drop rows whose text matches (private projects)
+# shared_root = "/srv/shared"          # stored as @shared/ in personal indices, valid in every container
+
+[budget]
+# dir = "/srv/shared/agent_mail/resources"   # shared claims dir (all users); needs policy.json (examples/)
+
+[runners]
+# preamble_dir = "~/.config/hivewright/preambles"   # common.md + <kind>.md: your site rules for headless tasks

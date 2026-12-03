@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# pip-free entry point: put this bin/ on PATH (or symlink it) to use hivewright straight from a checkout.
+export PYTHONPATH="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../src" && pwd)${PYTHONPATH:+:$PYTHONPATH}"
+exec python3 -m hivewright "$@"

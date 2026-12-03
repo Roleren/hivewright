@@ -1,0 +1,4 @@
+# products_spec.tsv (copy to HIVEMIND_DIR): one row per stored data product type. <x> = wildcard, {a,b} = alternatives.
+scope	pattern	title	contains	key	producer	tags
+dir	results/summary.csv	Per-folder summary table	One row per item with counts and status	item	scripts/summarise.py	summary counts table
+dir	results/{,qc/}stats_<run>.json	QC statistics per run	JSON with read counts and rates	run	scripts/qc.py	qc statistics

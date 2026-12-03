@@ -1,0 +1,69 @@
+# ---- live instance data: never commit (this repo ships code + examples only) ----
+state/
+**/state/
+/instance/
+ops_state*/
+/TODO/
+HANDOFF*.md
+/api_tasks/
+/api_runs/
+/claude_tasks/
+/codex_tasks/
+/codex_prompts/
+/prompts/
+/libs/
+/backups/
+# hivemind data (catalogs, notes, indices, chat/drive/plan exports, products)
+/hivemind/
+/indices/
+catalog.*
+*.sqlite
+*.sqlite-*
+notes.tsv
+chat.tsv
+chat_offsets.json
+drive.tsv
+plan_doc*
+/plan_versions/
+products.tsv
+products_spec.tsv
+synonyms.tsv
+tags.tsv
+.products_*
+.build.lock
+# discord bridge: settings, token, ledger, outbox
+**/agent_discord/settings.json
+**/agent_discord/received.jsonl
+/discord/
+token
+*.token
+.venv/
+# mail, keys, ledgers, logs
+/agent_mail/
+/mailbox/
+/inbox/
+/keys/
+*.key
+*.pem
+ledger.tsv
+credit.json
+*.log
+*.jsonl
+log.jsonl
+# local config (only examples/*.example.* are shipped)
+config.local*
+hivewright.toml
+*.local.toml
+.env
+.env.*
+# backups and editor/python leftovers
+*.bak
+*.bak_*
+*.orig
+*~
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.pytest_cache/
