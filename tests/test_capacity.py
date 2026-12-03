@@ -120,6 +120,24 @@ class T(unittest.TestCase):
         w.mail_to_bc("m0", "Daily status request", 0.1)           # routine mail never counts as a task
         self.assertIn("open task sent 12m", w.json()["workers"]["remote-claude"])
 
+    def test_remote_claude_per_task_ids(self):
+        # real case: T140/T141/T142 mailed, T139 done reply, acked, only T141 done -> still busy
+        w = World(); w.task("t1", "verify things")
+        w.mail_to_bc("m1", "T138 accepted; next: T140 a, T141 b, T142 c", 0.7)
+        w.reply_from_bc("r0", "T138 done: x", 0.8)
+        w.reply_from_bc("r1", "T139 done", 0.69)
+        w.reply_from_bc("r2", "T140/T141/T142 acked: 3 sub-agents started", 0.15)
+        w.reply_from_bc("r3", "T141 done", 0.05)
+        self.assertIn("open task", w.json()["workers"]["remote-claude"])
+        self.assertIn("T140", w.json()["workers"]["remote-claude"])
+        w.reply_from_bc("r4", "T140 done", 0.04); w.reply_from_bc("r5", "T142 done", 0.03)
+        self.assertNotIn("open task", w.json()["workers"]["remote-claude"])
+
+    def test_remote_claude_open_id_expires_48h(self):
+        w = World(); w.task("t1", "verify things")
+        w.mail_to_bc("m1", "T150 something", 50)
+        self.assertNotIn("open task", w.json()["workers"]["remote-claude"])
+
     def test_remote_claude_over_80_not_free(self):
         w = World(bc_week=85); w.task("t1", "verify things")
         self.assertIn("80%", w.json()["workers"]["remote-claude"])

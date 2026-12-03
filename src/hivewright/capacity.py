@@ -56,6 +56,8 @@ API_TASKS = os.environ.get("API_TASKS_DIR") or os.path.join(C.INSTANCE, "api_tas
 API_DAY_CAP = float(os.environ.get("API_DAY_CAP_USD", "25"))
 
 ROUTINE = re.compile(r"status request|daily status|addendum|^cancel|^rule:|folder (moved|restored)", re.I)
+TID = re.compile(r"\b(T\d{2,4})\b", re.I)   # task ids in subjects/bodies
+ACKED_ID = re.compile(r"\bT\d{2,4}\s+(accepted|received|noted|thanks)\b", re.I)   # 'T138 accepted; next: T140' = T138 not (re)assigned
 TASKISH = re.compile(r"\b(T\d{2,4}|t\d{3,4}(-\d+)?|task)\b", re.I)
 DONEISH = re.compile(r"\b(done|complete[d]?|finished|delivered|final report|results? ready|idle|no (open )?task|"
                      r"weekly limit reset|back to normal)\b", re.I)
@@ -154,6 +156,12 @@ def remote_claude(dg):
         out.append((ts(m.get("time")) or os.path.getmtime(f), str(m.get("subject", "")), str(m.get("body", ""))))
     task = [o for o in out if not ROUTINE.search(o[1]) and TASKISH.search(o[1] + " " + o[2][:300])]
     last_task = max((o[0] for o in task), default=None)
+    assigned = {}                                   # task id -> newest assignment time (subject ids, else body ids)
+    for o in task:
+        for i in set(TID.findall(ACKED_ID.sub("", o[1])) or TID.findall(o[2][:300])):
+            assigned[i.upper()] = max(assigned.get(i.upper(), 0), o[0])
+    idless = [o for o in task if not (TID.search(o[1]) or TID.search(o[2][:300]))]
+    last_idless = max((o[0] for o in idless), default=None)
     sent_text = " ".join(o[1] + " " + o[2] for o in out if o[0] > NOW - 7 * 86400)
     replies = []
     for d in INBOX:
@@ -164,12 +172,22 @@ def remote_claude(dg):
     replies.sort()
     last_done = max((r[0] for r in replies if DONEISH.search(r[1] + " " + r[2])), default=None)
     last_reply = replies[-1][0] if replies else None
-    open_task = bool(last_task and NOW - last_task < 24 * 3600 and (not last_done or last_done < last_task))
+    closed = {}                                     # id -> time of newest '<Tid> done' reply (subject only)
+    for r in replies:
+        if DONEISH.search(r[1]):
+            for i in TID.findall(r[1]):
+                closed[i.upper()] = max(closed.get(i.upper(), 0), r[0])
+    open_ids = sorted((i for i, t in assigned.items() if NOW - t < 48 * 3600 and closed.get(i, 0) < t),
+                      key=lambda i: assigned[i])
+    open_idless = bool(last_idless and NOW - last_idless < 24 * 3600 and (not last_done or last_done < last_idless))
+    open_task = bool(open_ids or open_idless)
+    if open_ids:
+        last_task = min(assigned[i] for i in open_ids)
     why = []
     if week is not None and week >= REMOTE_CLAUDE_WEEK_STOP:
         return dict(free=False, why=f"week {week:.0f}% >= {REMOTE_CLAUDE_WEEK_STOP}% (its stop rule)", week=week, sent_text=sent_text)
     if open_task:
-        return dict(free=False, why=f"open task sent {ago(last_task)} ago", week=week, sent_text=sent_text)
+        return dict(free=False, why=f"open task sent {ago(last_task)} ago" + (" (" + " ".join(open_ids[:6]) + ")" if open_ids else ""), week=week, sent_text=sent_text)
     since = max([t for t in (last_done, last_task, last_reply) if t] or [NOW])
     why = (f"week {week:.0f}%" if week is not None else "week ?") + \
         (f", last task {ago(last_task)} ago" if last_task else ", no task mail") + \
